@@ -1,0 +1,91 @@
+name: Release
+
+# Push a tag such as v0.3.0 to build a release.
+# Signing is skipped until the SignPath Foundation application is accepted
+# (then set the repository variable SIGNPATH_ENABLED=true, see docs/SIGNPATH_CANDIDATURE.md).
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest          # GitHub-hosted runner (required for SignPath trusted builds)
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm install
+      - run: npm run tauri icon app-icon.png
+      - run: npm run tauri build
+      - name: Collect binaries
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory unsigned | Out-Null
+          Copy-Item src-tauri/target/release/bundle/nsis/*-setup.exe unsigned/
+          Copy-Item src-tauri/target/release/halo.exe unsigned/
+      - uses: actions/upload-artifact@v4
+        id: upload
+        with:
+          name: unsigned
+          path: unsigned/*
+
+  sign:
+    needs: build
+    if: ${{ vars.SIGNPATH_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      # Check the current action version and inputs in the SignPath docs:
+      # https://docs.signpath.io/trusted-build-systems/github
+      - uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          github-artifact-id: ${{ needs.build.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: signed
+      - uses: actions/upload-artifact@v4
+        with:
+          name: signed
+          path: signed/*
+
+  release:
+    needs: [build, sign]
+    if: ${{ always() && needs.build.result == 'success' && startsWith(github.ref, 'refs/tags/v') }}
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.sign.result == 'success' && 'signed' || 'unsigned' }}
+          path: dist
+      - name: Package
+        shell: pwsh
+        run: |
+          $version = "${{ github.ref_name }}".TrimStart("v")
+          New-Item -ItemType Directory release | Out-Null
+          Copy-Item dist/*-setup.exe release/
+          $app = "Halo_${version}_x64_portable"
+          New-Item -ItemType Directory "stage/$app" -Force | Out-Null
+          Copy-Item dist/halo.exe "stage/$app/Halo.exe"
+          Copy-Item LICENSE "stage/$app/"
+          Compress-Archive "stage/$app" "release/$app.zip"
+          Get-ChildItem release -File | ForEach-Object {
+            "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()) *$($_.Name)"
+          } | Set-Content release/SHA256SUMS.txt -Encoding ascii
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: release/*
+          generate_release_notes: true

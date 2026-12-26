@@ -1,0 +1,11 @@
+node_modules/
+src-tauri/target/
+src-tauri/gen/
+msix/out/
+msix/staging/
+msix/*.cer
+msix/cert-thumbprint.txt
+release/
+
+# local signing material
+*.pfx

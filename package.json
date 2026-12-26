@@ -1,0 +1,16 @@
+{
+  "name": "halo",
+  "version": "0.3.0",
+  "private": true,
+  "description": "Halo – annotation d'écran open source : dessiner, mettre en surbrillance, guider le regard.",
+  "license": "MIT",
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  },
+  "author": "Sébastien Roux"
+}

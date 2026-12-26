@@ -1,0 +1,28 @@
+[package]
+name = "halo"
+version = "0.3.0"
+description = "Halo – annotation d'écran open source (Windows)"
+edition = "2021"
+authors = ["Sébastien Roux"]
+license = "MIT"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "image-png", "image-ico"] }
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-clipboard-manager = "2"
+tauri-plugin-autostart = "2"
+serde_json = "1"
+xcap = "0.7"                      # capture d'écran multiplateforme
+device_query = "2"                # position / boutons de la souris, même sans focus
+base64 = "0.22"
+windows = { version = "0.58", features = ["ApplicationModel", "Foundation"] }   # StartupTask (MSIX)
+image = { version = "0.25", default-features = false, features = ["png"] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
