@@ -51,6 +51,7 @@ Press **Ctrl + Shift + Space** to start drawing, **Esc** to finish. Everything e
 ## Documentation
 - [User guide](docs/USER_GUIDE.md) · [Guide utilisateur](docs/GUIDE_UTILISATEUR.md)
 - [Build & packaging](docs/BUILD.md) · [Compilation et distribution](docs/COMPILATION.md)
+- PDF: [English](docs/pdf/Halo_Documentation_EN.pdf) · [Français](docs/pdf/Halo_Documentation_FR.pdf)
 
 ## Build from source
 ```powershell

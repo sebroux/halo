@@ -51,6 +51,7 @@ Appuyez sur **Ctrl + Maj + Espace** pour dessiner, **Échap** pour terminer. Le 
 ## Documentation
 - [Guide utilisateur](docs/GUIDE_UTILISATEUR.md) · [User guide](docs/USER_GUIDE.md)
 - [Compilation et distribution](docs/COMPILATION.md) · [Build & packaging](docs/BUILD.md)
+- PDF : [Français](docs/pdf/Halo_Documentation_FR.pdf) · [English](docs/pdf/Halo_Documentation_EN.pdf)
 
 ## Compiler depuis les sources
 ```powershell
