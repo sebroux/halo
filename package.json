@@ -1,6 +1,6 @@
 {
   "name": "halo",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "description": "Halo – annotation d'écran open source : dessiner, mettre en surbrillance, guider le regard.",
   "license": "MIT",
